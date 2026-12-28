@@ -1053,6 +1053,7 @@ class MainActivity : ComponentActivity() {
                             popUpTo(Screen.Home.route)
                         }
                         DrawerDestination.Radio -> navController.navigateSafely(Screen.Radio.route)
+                        DrawerDestination.Telegram -> navController.navigateSafely(Screen.Telegram.route)
                         DrawerDestination.Stats -> navController.navigateSafely(Screen.Stats.createRoute())
                         DrawerDestination.Equalizer -> navController.navigateSafely(Screen.Equalizer.route)
                         DrawerDestination.Bookmarks -> navController.navigateSafely(Screen.AudioBookmarks.route)

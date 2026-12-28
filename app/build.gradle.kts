@@ -352,6 +352,8 @@ dependencies {
     implementation(libs.androidx.media)
     implementation(libs.coil.compose)
     implementation(libs.taglib)
+    // Telegram source (TDLib community prebuilt; Telegram publishes no official Android AAR)
+    implementation(libs.tdlib.android.core)
     implementation(libs.jaudiotagger)
     implementation(libs.androidx.graphics.shapes)
 
