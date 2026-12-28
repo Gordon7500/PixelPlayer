@@ -73,6 +73,7 @@ import com.pixel.player.presentation.screens.CollageSettingsScreen
 import com.pixel.player.presentation.screens.PlaylistDetailScreen
 import com.pixel.player.presentation.screens.RecentlyPlayedScreen
 import com.pixel.player.presentation.radio.RadioScreen
+import com.pixel.player.presentation.telegram.TelegramScreen
 
 import com.pixel.player.presentation.screens.AboutScreen
 import com.pixel.player.presentation.screens.LicensesScreen
@@ -313,6 +314,14 @@ fun AppNavigation(
             composable(Screen.Radio.route) {
                 ScreenWrapper(navController = navController, playerViewModel = playerViewModel, animatedVisibilityScope = this, contentMaxWidth = SongListMaxWidth) {
                     RadioScreen(
+                        navController = navController,
+                        playerViewModel = playerViewModel
+                    )
+                }
+            }
+            composable(Screen.Telegram.route) {
+                ScreenWrapper(navController = navController, playerViewModel = playerViewModel, animatedVisibilityScope = this, contentMaxWidth = SongListMaxWidth) {
+                    TelegramScreen(
                         navController = navController,
                         playerViewModel = playerViewModel
                     )

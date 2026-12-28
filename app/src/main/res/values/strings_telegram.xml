@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="telegram_title">Telegram</string>
+    <string name="telegram_subtitle">Lossless songs from your Telegram groups and channels</string>
+    <string name="telegram_api_keys_title">Telegram API keys</string>
+    <string name="telegram_api_keys_body">Enter your own api_id and api_hash from my.telegram.org. They stay only on this phone.</string>
+    <string name="telegram_api_id">api_id</string>
+    <string name="telegram_api_hash">api_hash</string>
+    <string name="telegram_save_keys">Save and continue</string>
+    <string name="telegram_phone_title">Phone number</string>
+    <string name="telegram_phone_body">Sign in with your Telegram account. The code arrives in your Telegram app.</string>
+    <string name="telegram_phone">Phone number with country code</string>
+    <string name="telegram_send_code">Send code</string>
+    <string name="telegram_code_title">Login code</string>
+    <string name="telegram_code">Code</string>
+    <string name="telegram_verify">Verify</string>
+    <string name="telegram_password_title">Two-step password</string>
+    <string name="telegram_password">Password</string>
+    <string name="telegram_unlock">Unlock</string>
+    <string name="telegram_search_hint">Search song, artist, movie or album</string>
+    <string name="telegram_search">Search</string>
+    <string name="telegram_load_more">Load more</string>
+    <string name="telegram_logout">Log out</string>
+    <string name="telegram_empty">Search your Telegram library. Only lossless songs (and Dolby Atmos) are shown; MP3/AAC and songs under 400 kbps are hidden.</string>
+    <string name="telegram_download_note">Tap a song to download and play it. Streaming while downloading comes in the next phase.</string>
+    <string name="telegram_downloading">Downloading %1$s — %2$d%%</string>
+    <string name="telegram_closed">Telegram session closed. Close and reopen the app to sign in again.</string>
+    <string name="telegram_waiting">Connecting to Telegram…</string>
+    <string name="telegram_bit_perfect_usb">Bit-perfect USB DAC</string>
+    <string name="telegram_bit_perfect_usb_supported">Uses the Android 14+ bit-perfect mixer when your USB DAC offers one for the song format. Standard output is not labelled bit-perfect.</string>
+    <string name="telegram_bit_perfect_usb_unsupported">Android %1$d has no bit-perfect mixer: this saves the preference, but output still goes through the Android mixer and may not bypass Dolby. The direct UAC driver (true bypass, from TG Music) is the next phase.</string>
+    <string name="telegram_unplayable">%1$s — not playable in PixelPlayer yet (no decoder)</string>
+</resources>

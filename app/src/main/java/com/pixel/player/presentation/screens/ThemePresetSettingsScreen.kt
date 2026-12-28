@@ -226,7 +226,7 @@ private fun PresetGrid(
 ) {
     // Null stands for the custom color.
     val rows = remember {
-        (listOf(ThemePreset.DEFAULT, ThemePreset.AMOLED) + ThemePreset.named.keys + null)
+        (listOf(ThemePreset.NOIR, ThemePreset.DEFAULT, ThemePreset.AMOLED) + ThemePreset.named.keys + null)
             .chunked(TILES_PER_ROW)
     }
     Column(
@@ -437,6 +437,7 @@ private fun rememberPresetScheme(preset: String, isDark: Boolean): ColorScheme {
 
 @StringRes
 private fun themePresetNameRes(preset: String): Int = when (preset) {
+    ThemePreset.NOIR -> R.string.setcat_theme_preset_noir
     ThemePreset.AMOLED -> R.string.setcat_theme_preset_amoled
     ThemePreset.OCEAN -> R.string.theme_presets_ocean
     ThemePreset.FOREST -> R.string.theme_presets_forest

@@ -36,6 +36,7 @@ roomCompiler = "2.8.5"
 roomKtx = "2.8.5"
 roomRuntime = "2.8.5"
 taglib = "1.0.6"
+tdlib = "0.1.7"
 jaudiotagger = "3.0.1"
 vorbisjava = "0.10"
 datastore = "1.3.0"
@@ -143,6 +144,7 @@ material = { module = "com.google.android.material:material", version.ref = "mat
 smooth-corner-rect-android-compose = { module = "com.github.racra:smooth-corner-rect-android-compose", version.ref = "smoothCornerRectAndroidCompose" }
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 taglib = { group = "io.github.kyant0", name = "taglib", version.ref = "taglib" }
+tdlib-android-core = { module = "io.github.tdlib-android:core", version.ref = "tdlib" }
 jaudiotagger = { group = "net.jthink", name = "jaudiotagger", version.ref = "jaudiotagger" }
 vorbisjava-core = { group = "org.gagravarr", name = "vorbis-java-core", version.ref = "vorbisjava" }
 reorderables = { group = "sh.calvin.reorderable", name = "reorderable", version.ref = "reorderables" }

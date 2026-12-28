@@ -166,6 +166,7 @@ data class InterfaceAppearance(
 object ThemePreset {
     const val DEFAULT = "default"
     const val AMOLED = "amoled"
+    const val NOIR = "noir"
     const val OCEAN = "ocean"
     const val FOREST = "forest"
     const val SUNSET = "sunset"
@@ -200,9 +201,15 @@ object ThemePreset {
         return if (isHex) 0xFF000000.toInt() or hex.toInt(16) else null
     }
 
-    /** The color a preset is generated from. Null for [DEFAULT] and [AMOLED]. */
+    /** The color a preset is generated from. Null for [DEFAULT], [AMOLED] and [NOIR]. */
     fun seedColor(preset: String?): Int? = named[preset] ?: customColor(preset)
 
     fun sanitize(value: String?): String =
-        if (value != null && (value == AMOLED || seedColor(value) != null)) value else DEFAULT
+        if (value != null && (value == DEFAULT || value == AMOLED || value == NOIR || seedColor(value) != null)) {
+            value
+        } else {
+            // NOIR is the signature look: installs with no saved preset get it,
+            // while any preset the user actually picked is kept as-is.
+            NOIR
+        }
 }

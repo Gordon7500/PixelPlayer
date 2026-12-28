@@ -114,3 +114,10 @@
     public static int d(...);
     public static int i(...);
 }
+
+# TDLib (Telegram source): JNI + generated TdApi classes accessed reflectively
+# by native code; keep everything. Added when debug minify was enabled.
+-keep class org.drinkless.tdlib.** { *; }
+-dontwarn org.drinkless.tdlib.**
+-keep class com.pixel.player.data.telegram.** { *; }
+-keep class com.pixel.player.presentation.telegram.** { *; }

@@ -120,6 +120,14 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            // Personal NOIR build: minify debug like release to keep APK small.
+            // Debug signing + .debug suffix unchanged, installs over prior build.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
 
         release {
@@ -156,12 +164,13 @@ android {
 
     splits {
         abi {
-            isEnable = enableAbiSplits
+            // Personal NOIR build for Gordon's arm64 phone: force arm64-only
+            // split regardless of pixelplayer.enableAbiSplits (CI passes false
+            // for universal; this code wins so TDLib x86/armv7 libs are dropped).
+            isEnable = true
             reset()
-            if (enableAbiSplits) {
-                include("arm64-v8a", "armeabi-v7a")
-                isUniversalApk = false
-            }
+            include("arm64-v8a")
+            isUniversalApk = false
         }
     }
 
@@ -352,6 +361,8 @@ dependencies {
     implementation(libs.androidx.media)
     implementation(libs.coil.compose)
     implementation(libs.taglib)
+    // Telegram source (TDLib community prebuilt; Telegram publishes no official Android AAR)
+    implementation(libs.tdlib.android.core)
     implementation(libs.jaudiotagger)
     implementation(libs.androidx.graphics.shapes)
 

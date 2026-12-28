@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DrawerValue
@@ -82,6 +83,7 @@ private val PredictiveBackMaxOffset = 16.dp
 sealed class DrawerDestination(val route: String) {
     object Home : DrawerDestination("home")
     object Radio : DrawerDestination("radio")
+    object Telegram : DrawerDestination("telegram")
     object Stats : DrawerDestination("stats")
     object Equalizer : DrawerDestination("equalizer")
     object Bookmarks : DrawerDestination("audio_bookmarks")
@@ -269,6 +271,7 @@ private fun DrawerItem(
 private fun shortcutLabel(key: String): String = when (key) {
     SidebarShortcutKeys.HOME -> stringResource(R.string.tab_home)
     SidebarShortcutKeys.RADIO -> stringResource(R.string.radio_title)
+    SidebarShortcutKeys.TELEGRAM -> stringResource(R.string.telegram_title)
     SidebarShortcutKeys.STATS -> stringResource(R.string.presentation_batch_g_stats_title)
     SidebarShortcutKeys.EQUALIZER -> stringResource(R.string.settings_category_equalizer_title)
     SidebarShortcutKeys.AUDIO_BOOKMARKS -> stringResource(R.string.audio_bookmarks_title)
@@ -343,6 +346,15 @@ private fun DrawerContent(
                     label = shortcutLabel(SidebarShortcutKeys.HOME),
                     selected = selectedRoute == DrawerDestination.Home.route,
                     onClick = { onDestinationSelected(DrawerDestination.Home) }
+                )
+            }
+
+            if (SidebarShortcutKeys.TELEGRAM in enabledShortcuts) {
+                DrawerItem(
+                    icon = rememberVectorPainter(Icons.Rounded.Send),
+                    label = shortcutLabel(SidebarShortcutKeys.TELEGRAM),
+                    selected = selectedRoute == DrawerDestination.Telegram.route,
+                    onClick = { onDestinationSelected(DrawerDestination.Telegram) }
                 )
             }
 
