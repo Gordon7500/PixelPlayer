@@ -70,6 +70,19 @@ class TelegramManager @Inject constructor(
     private val _download = MutableStateFlow<TelegramDownload?>(null)
     val download: StateFlow<TelegramDownload?> = _download.asStateFlow()
 
+    /** Last download/playback transition, shown in the UI so nothing fails silently. */
+    private val _playbackStatus = MutableStateFlow<String?>(null)
+    val playbackStatus: StateFlow<String?> = _playbackStatus.asStateFlow()
+
+    fun reportError(message: String) {
+        _error.value = message
+        _playbackStatus.value = message
+    }
+
+    fun setPlaybackStatus(message: String?) {
+        _playbackStatus.value = message
+    }
+
     private val _completedDownloads = MutableSharedFlow<TelegramCompletedDownload>(extraBufferCapacity = 4)
     val completedDownloads: SharedFlow<TelegramCompletedDownload> = _completedDownloads.asSharedFlow()
 
@@ -616,7 +629,20 @@ class TelegramManager @Inject constructor(
 
     /** Download-then-play (T1): fetches the whole file, then emits completion. */
     fun downloadForPlayback(track: TelegramTrack) {
+        if (!track.isPlayable) {
+            reportError(
+                "${track.format} cannot be played by PixelPlayer yet " +
+                    "(no DSD/APE/WavPack/TTA decoder). FLAC, WAV, AIFF, ALAC and Atmos play."
+            )
+            return
+        }
+        val previous = downloadingTrack
+        if (previous != null && previous.fileId != track.fileId) {
+            send(TdApi.CancelDownloadFile(previous.fileId, false)) { }
+        }
         downloadingTrack = track
+        _error.value = null
+        _playbackStatus.value = "Downloading ${track.title}…"
         _download.value = TelegramDownload(track.key, track.title, 0f, 0L, track.sizeBytes)
         appScope.launch(Dispatchers.IO) {
             val existing = sendSuspend(TdApi.GetFile(track.fileId)) as? TdApi.File
@@ -625,13 +651,53 @@ class TelegramManager @Inject constructor(
                 finishDownload(track, local.path)
                 return@launch
             }
-            val result = sendSuspend(TdApi.DownloadFile(track.fileId, 32, 0, 0, false))
-            if (result is TdApi.Error) {
-                downloadingTrack = null
-                _download.value = null
-                _error.value = "Telegram download: ${result.message}"
+            // Synchronous download: the callback fires only when the file is
+            // complete (progress still arrives via UpdateFile). The previous
+            // asynchronous call relied solely on an UpdateFile completion
+            // event, which can be missed if the file finished between the
+            // GetFile check and the download request.
+            val result = sendSuspend(TdApi.DownloadFile(track.fileId, 32, 0, 0, true))
+            when (result) {
+                is TdApi.Error -> {
+                    if (downloadingTrack?.fileId == track.fileId) {
+                        downloadingTrack = null
+                        _download.value = null
+                        reportError("Telegram download failed: ${result.message}")
+                    }
+                }
+                is TdApi.File -> {
+                    val done = result.local
+                    if (done != null && done.isDownloadingCompleted && done.path.isNotEmpty()) {
+                        finishDownload(track, done.path)
+                    } else {
+                        // Fall back to polling GetFile until TDLib reports completion.
+                        var waited = 0
+                        var completedPath: String? = null
+                        while (waited < 10 * 60_000 && downloadingTrack?.fileId == track.fileId) {
+                            kotlinx.coroutines.delay(1_000)
+                            waited += 1_000
+                            val f = sendSuspend(TdApi.GetFile(track.fileId)) as? TdApi.File
+                            val l = f?.local
+                            if (l != null && l.isDownloadingCompleted && l.path.isNotEmpty()) {
+                                completedPath = l.path
+                                break
+                            }
+                            if (l != null && !l.isDownloadingActive && waited > 5_000) break
+                        }
+                        if (completedPath != null) {
+                            finishDownload(track, completedPath)
+                        } else if (downloadingTrack?.fileId == track.fileId) {
+                            downloadingTrack = null
+                            _download.value = null
+                            reportError(
+                                "Download did not complete for ${track.title}. " +
+                                    "Check connection/storage and tap again."
+                            )
+                        }
+                    }
+                }
+                else -> Unit
             }
-            // Progress and completion arrive via UpdateFile.
         }
     }
 
@@ -660,9 +726,18 @@ class TelegramManager @Inject constructor(
     }
 
     private fun finishDownload(track: TelegramTrack, path: String) {
+        if (downloadingTrack != null && downloadingTrack?.fileId != track.fileId) return
+        val file = File(path)
+        if (!file.isFile || file.length() <= 0L) {
+            downloadingTrack = null
+            _download.value = null
+            reportError("Downloaded file is missing or empty: ${track.title} ($path)")
+            return
+        }
         downloadingTrack = null
         lastDownloadedPath = path
         _download.value = null
+        _playbackStatus.value = "Downloaded ${track.title} — starting playback…"
         appScope.launch(Dispatchers.IO) { cleanupOldDownloads(path) }
         _completedDownloads.tryEmit(TelegramCompletedDownload(track, path))
     }

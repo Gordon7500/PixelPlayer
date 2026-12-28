@@ -36,6 +36,22 @@ data class TelegramTrack(
 ) {
     val key: String get() = "$chatId:$messageId"
 
+    /**
+     * Whether PixelPlayer's ExoPlayer/FFmpeg pipeline can decode this format.
+     * DSF/DFF (DSD), APE, WavPack and TTA have no decoder here; showing them
+     * as tappable songs that silently fail is dishonest, so they are labelled.
+     */
+    val isPlayable: Boolean
+        get() {
+            val ext = fileName.substringAfterLast('.', "").lowercase()
+            return ext !in UNPLAYABLE_EXT && format.uppercase() !in UNPLAYABLE_FORMATS
+        }
+
+    companion object {
+        private val UNPLAYABLE_EXT = setOf("dsf", "dff", "ape", "wv", "tta")
+        private val UNPLAYABLE_FORMATS = setOf("DSF", "DFF", "APE", "WV", "TTA", "DSD")
+    }
+
     /** Exact average bitrate when size and duration are known, else null. */
     val bitrateKbps: Long?
         get() = if (sizeBytes > 0 && durationSec > 0) sizeBytes * 8 / durationSec / 1000 else null

@@ -26,4 +26,8 @@
     <string name="telegram_downloading">Downloading %1$s — %2$d%%</string>
     <string name="telegram_closed">Telegram session closed. Close and reopen the app to sign in again.</string>
     <string name="telegram_waiting">Connecting to Telegram…</string>
+    <string name="telegram_bit_perfect_usb">Bit-perfect USB DAC</string>
+    <string name="telegram_bit_perfect_usb_supported">Uses the Android 14+ bit-perfect mixer when your USB DAC offers one for the song format. Standard output is not labelled bit-perfect.</string>
+    <string name="telegram_bit_perfect_usb_unsupported">Android %1$d has no bit-perfect mixer: this saves the preference, but output still goes through the Android mixer and may not bypass Dolby. The direct UAC driver (true bypass, from TG Music) is the next phase.</string>
+    <string name="telegram_unplayable">%1$s — not playable in PixelPlayer yet (no decoder)</string>
 </resources>

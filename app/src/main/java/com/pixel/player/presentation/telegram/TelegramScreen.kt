@@ -24,6 +24,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.pixel.player.R
 import com.pixel.player.data.telegram.TelegramAuthState
+import com.pixel.player.data.model.AudioOutputMode
 import com.pixel.player.data.telegram.TelegramTrack
 import com.pixel.player.presentation.components.CollapsibleTopBarScreen
 import com.pixel.player.presentation.components.MiniPlayerHeight
@@ -69,6 +71,9 @@ fun TelegramScreen(
     val searchStatus by viewModel.searchStatus.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
     val download by viewModel.download.collectAsStateWithLifecycle()
+    val playbackStatus by viewModel.playbackStatus.collectAsStateWithLifecycle()
+    val audioOutputMode by viewModel.audioOutputMode
+        .collectAsStateWithLifecycle(initialValue = AudioOutputMode.SYSTEM_DEFAULT)
 
     LaunchedEffect(playerViewModel, viewModel) {
         viewModel.playRequests.collect { song ->
@@ -106,6 +111,24 @@ fun TelegramScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
+            }
+            item(key = "bit_perfect_usb") {
+                BitPerfectUsbCard(
+                    enabled = audioOutputMode == AudioOutputMode.BIT_PERFECT_USB,
+                    supported = viewModel.bitPerfectUsbSupported,
+                    androidVersion = viewModel.androidVersion,
+                    onToggle = viewModel::setBitPerfectUsb,
+                )
+            }
+            playbackStatus?.let { status ->
+                item(key = "playback_status") {
+                    Text(
+                        text = status,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
             }
             error?.let { message ->
                 item(key = "error") {
@@ -260,6 +283,50 @@ fun TelegramScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun BitPerfectUsbCard(
+    enabled: Boolean,
+    supported: Boolean,
+    androidVersion: Int,
+    onToggle: (Boolean) -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.telegram_bit_perfect_usb),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = if (supported) {
+                        stringResource(R.string.telegram_bit_perfect_usb_supported)
+                    } else {
+                        stringResource(
+                            R.string.telegram_bit_perfect_usb_unsupported,
+                            androidVersion,
+                        )
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = enabled, onCheckedChange = onToggle)
         }
     }
 }
@@ -450,6 +517,15 @@ private fun TelegramTrackRow(
                     text = artistLine,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (!track.isPlayable) {
+                Text(
+                    text = stringResource(R.string.telegram_unplayable, track.format),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
