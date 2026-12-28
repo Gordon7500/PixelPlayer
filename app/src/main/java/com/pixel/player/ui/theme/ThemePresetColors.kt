@@ -47,6 +47,7 @@ internal fun Flow<String>.withPresetSchemeReady(): Flow<String> = onEach { prese
 /** What [PixelPlayerTheme] shows for [preset] while no song colors the app. */
 internal fun getPresetColorScheme(context: Context, preset: String, darkTheme: Boolean): ColorScheme {
     if (isAmoledThemePreset(preset)) return getAmoledColorScheme(context)
+    if (isNoirThemePreset(preset)) return resolveNoirColorScheme(null, darkTheme)
     val pair = themePresetSchemePair(preset) ?: return getDefaultColorScheme(context, darkTheme)
     return if (darkTheme) pair.dark else pair.light
 }

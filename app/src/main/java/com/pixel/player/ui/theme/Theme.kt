@@ -38,6 +38,7 @@ import androidx.core.graphics.ColorUtils
 
 val LocalPixelPlayerDarkTheme = staticCompositionLocalOf { false }
 val LocalPixelPlayerAmoledTheme = staticCompositionLocalOf { false }
+val LocalPixelPlayerNoirTheme = staticCompositionLocalOf { false }
 val LocalShowScrollbar = staticCompositionLocalOf { true }
 internal val LocalUseSystemFont = staticCompositionLocalOf { false }
 
@@ -130,6 +131,8 @@ fun PixelPlayerStatusBarStyle(color: () -> Color) {
 
 fun isAmoledThemePreset(preset: String): Boolean = preset == ThemePreset.AMOLED
 
+fun isNoirThemePreset(preset: String): Boolean = preset == ThemePreset.NOIR
+
 /** Keep the source palette's accents and content colors, replacing only its surface hierarchy. */
 fun ColorScheme.withAmoledSurfaces(): ColorScheme = copy(
     background = Color.Black,
@@ -144,19 +147,69 @@ fun ColorScheme.withAmoledSurfaces(): ColorScheme = copy(
     surfaceVariant = Color(0xFF242424),
 )
 
+/**
+ * NOIR surfaces and text, pinned to the design tokens. The source palette keeps its
+ * accents, so artwork-derived colors still flow through primary/secondary/tertiary
+ * while every surface stays near-black neutral.
+ */
+fun ColorScheme.withNoirSurfaces(): ColorScheme = copy(
+    background = NoirDarkColorScheme.background,
+    onBackground = NoirDarkColorScheme.onBackground,
+    surface = NoirDarkColorScheme.surface,
+    onSurface = NoirDarkColorScheme.onSurface,
+    surfaceDim = NoirDarkColorScheme.surfaceDim,
+    surfaceBright = NoirDarkColorScheme.surfaceBright,
+    surfaceContainerLowest = NoirDarkColorScheme.surfaceContainerLowest,
+    surfaceContainerLow = NoirDarkColorScheme.surfaceContainerLow,
+    surfaceContainer = NoirDarkColorScheme.surfaceContainer,
+    surfaceContainerHigh = NoirDarkColorScheme.surfaceContainerHigh,
+    surfaceContainerHighest = NoirDarkColorScheme.surfaceContainerHighest,
+    surfaceVariant = NoirDarkColorScheme.surfaceVariant,
+    onSurfaceVariant = NoirDarkColorScheme.onSurfaceVariant,
+    outline = NoirDarkColorScheme.outline,
+    outlineVariant = NoirDarkColorScheme.outlineVariant,
+    inverseSurface = NoirDarkColorScheme.inverseSurface,
+    inverseOnSurface = NoirDarkColorScheme.inverseOnSurface,
+)
+
+/**
+ * NOIR follows the app's light/dark choice: the near-black scheme in dark mode, the
+ * matching violet scheme in light mode. In dark mode the accents come from
+ * [colorSchemePairOverride] (now-playing artwork) when enabled, otherwise the
+ * signature violet #B99AFF.
+ */
+internal fun resolveNoirColorScheme(
+    colorSchemePairOverride: ColorSchemePair?,
+    darkTheme: Boolean,
+): ColorScheme = if (darkTheme) {
+    (colorSchemePairOverride?.dark ?: NoirDarkColorScheme).withNoirSurfaces()
+} else {
+    colorSchemePairOverride?.light ?: NoirLightColorScheme
+}
+
 /** Background of a group of song rows. The usual faint one could not be seen on AMOLED black. */
 val ColorScheme.songGroupContainer: Color
-    @Composable get() = if (LocalPixelPlayerAmoledTheme.current) {
+    @Composable get() = if (
+        LocalPixelPlayerAmoledTheme.current ||
+        (LocalPixelPlayerNoirTheme.current && LocalPixelPlayerDarkTheme.current)
+    ) {
         surfaceContainer
     } else {
         surfaceContainerLow.copy(alpha = 0.5f)
     }
 
-/** The scheme of a screen that brings its own colors, on the black surfaces the AMOLED theme asks for. */
+/** The scheme of a screen that brings its own colors, on the surfaces the preset asks for. */
 @Composable
 fun ColorScheme.withPresetSurfaces(): ColorScheme {
     val isAmoled = LocalPixelPlayerAmoledTheme.current
-    return remember(this, isAmoled) { if (isAmoled) withAmoledSurfaces() else this }
+    val isNoirDark = LocalPixelPlayerNoirTheme.current && LocalPixelPlayerDarkTheme.current
+    return remember(this, isAmoled, isNoirDark) {
+        when {
+            isAmoled -> withAmoledSurfaces()
+            isNoirDark -> withNoirSurfaces()
+            else -> this
+        }
+    }
 }
 
 /**
@@ -200,11 +253,15 @@ fun PixelPlayerTheme(
 ) {
     val context = LocalContext.current
     val isAmoled = isAmoledThemePreset(themePreset)
+    val isNoir = isNoirThemePreset(themePreset)
     // The colors of the playing song win over those of the preset.
     val schemePair = colorSchemePairOverride ?: remember(themePreset) { themePresetSchemePair(themePreset) }
     val finalColorScheme = when {
         isAmoled -> remember(context, colorSchemePairOverride) {
             getAmoledColorScheme(context, colorSchemePairOverride)
+        }
+        isNoir -> remember(colorSchemePairOverride, darkTheme) {
+            resolveNoirColorScheme(colorSchemePairOverride, darkTheme)
         }
         schemePair != null -> if (darkTheme) schemePair.dark else schemePair.light
         else -> getDefaultColorScheme(context, darkTheme)
@@ -220,7 +277,8 @@ fun PixelPlayerTheme(
         LocalTitleFont provides titleFont,
         LocalVariedAlbumTitles provides variedAlbumTitles,
         LocalPixelPlayerDarkTheme provides (darkTheme || isAmoled),
-        LocalPixelPlayerAmoledTheme provides isAmoled
+        LocalPixelPlayerAmoledTheme provides isAmoled,
+        LocalPixelPlayerNoirTheme provides isNoir
     ) {
         MaterialTheme(
             colorScheme = finalColorScheme,

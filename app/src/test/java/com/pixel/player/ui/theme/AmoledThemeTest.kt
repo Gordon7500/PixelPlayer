@@ -64,12 +64,14 @@ class AmoledThemeTest {
     }
 
     @Test
-    fun `only the AMOLED preset is AMOLED and unknown presets fall back to default`() {
+    fun `only the AMOLED preset is AMOLED and unknown presets fall back to NOIR`() {
         assertTrue(isAmoledThemePreset(ThemePreset.AMOLED))
         assertFalse(isAmoledThemePreset(ThemePreset.DEFAULT))
         assertEquals(ThemePreset.AMOLED, ThemePreset.sanitize("amoled"))
-        assertEquals(ThemePreset.DEFAULT, ThemePreset.sanitize("amoled_album"))
-        assertEquals(ThemePreset.DEFAULT, ThemePreset.sanitize("pro_gold"))
-        assertEquals(ThemePreset.DEFAULT, ThemePreset.sanitize(null))
+        assertEquals(ThemePreset.NOIR, ThemePreset.sanitize("amoled_album"))
+        assertEquals(ThemePreset.NOIR, ThemePreset.sanitize("pro_gold"))
+        assertEquals(ThemePreset.NOIR, ThemePreset.sanitize(null))
+        // A preset the user actually picked is kept, including the default.
+        assertEquals(ThemePreset.DEFAULT, ThemePreset.sanitize("default"))
     }
 }

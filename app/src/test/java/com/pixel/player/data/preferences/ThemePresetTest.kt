@@ -13,18 +13,18 @@ class ThemePresetTest {
 
     @Test
     fun `known presets are kept`() {
-        (ThemePreset.named.keys + ThemePreset.DEFAULT + ThemePreset.AMOLED + "custom:12ABef").forEach {
+        (ThemePreset.named.keys + ThemePreset.DEFAULT + ThemePreset.AMOLED + ThemePreset.NOIR + "custom:12ABef").forEach {
             assertEquals(it, ThemePreset.sanitize(it))
         }
     }
 
     @Test
-    fun `unknown presets and broken custom colors fall back to the default`() {
+    fun `unknown presets and broken custom colors fall back to NOIR`() {
         listOf(
             null, "", "Ocean", "custom", "custom:", "custom:12345", "custom:1234567", "custom:12345G",
             "custom:-12345", "custom:+12345", "custom:#12345"
         ).forEach {
-            assertEquals(ThemePreset.DEFAULT, ThemePreset.sanitize(it), "sanitize($it)")
+            assertEquals(ThemePreset.NOIR, ThemePreset.sanitize(it), "sanitize($it)")
             assertNull(ThemePreset.seedColor(it), "seedColor($it)")
         }
     }
@@ -43,7 +43,7 @@ class ThemePresetTest {
                 produceFile = { tempDir.resolve("settings.preferences_pb").toFile() }
             )
         )
-        assertEquals(ThemePreset.DEFAULT, repository.themePresetFlow.first())
+        assertEquals(ThemePreset.NOIR, repository.themePresetFlow.first())
         assertNull(repository.customThemeColorFlow.first())
 
         val custom = ThemePreset.custom(0x336699)
