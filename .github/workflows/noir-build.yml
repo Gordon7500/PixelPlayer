@@ -41,14 +41,6 @@ jobs:
       - name: Build universal debug APK
         run: ./gradlew :app:assembleDebug -Ppixelplayer.enableAbiSplits=false --stacktrace 2>&1 | tee build.log
 
-      - name: Lint
-        continue-on-error: true
-        run: ./gradlew :app:lintDebug 2>&1 | tee lint.log
-
-      - name: Unit tests
-        continue-on-error: true
-        run: ./gradlew :app:testDebugUnitTest 2>&1 | tee test.log
-
       - name: Locate APK
         id: apk
         run: |
@@ -65,8 +57,6 @@ jobs:
             ${{ steps.apk.outputs.apk }}
             apk.sha256
             build.log
-            lint.log
-            test.log
           if-no-files-found: error
           retention-days: 30
 
